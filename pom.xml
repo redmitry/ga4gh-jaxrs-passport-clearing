@@ -68,4 +68,22 @@
         </dependency>
     </dependencies>
 
+    <repositories>
+        <repository>
+            <id>gitlab-maven</id>
+           <url>https://inb.bsc.es/maven</url>
+        </repository>
+    </repositories>
+
+    <distributionManagement>
+        <repository>
+            <id>gitlab-maven</id>
+            <url>https://inb.bsc.es/maven</url>
+        </repository>
+        <snapshotRepository>
+            <id>gitlab-maven</id>
+            <url>https://inb.bsc.es/maven</url>
+        </snapshotRepository>
+    </distributionManagement>
+
 </project>
