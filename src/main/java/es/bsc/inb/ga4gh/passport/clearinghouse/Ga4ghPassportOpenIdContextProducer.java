@@ -60,17 +60,14 @@ public class Ga4ghPassportOpenIdContextProducer {
     
     @PostConstruct
     public void init() {
+        ctx = new Ga4ghPassportOpenIdContext();
+        
         final List<String> auths = headers.getRequestHeader(HttpHeaders.AUTHORIZATION);
         for (String auth : auths) {
             if (auth != null && auth.toLowerCase().startsWith("bearer ")) {
                 final String token = auth.substring("bearer ".length());
                 JsonObject claims = clearinghouse.verify(token);
                 if (claims != null) {
-                    // token signature validated
-                    if (ctx == null) {
-                        ctx = new Ga4ghPassportOpenIdContext();
-                    }
-                    
                     final String typ = claims.getString("typ", null);
                     if ("Refresh".equals(typ)) {
                         ctx.setRefreshToken(new Ga4ghPassportRefreshToken(token));
