@@ -31,6 +31,7 @@ import jakarta.security.enterprise.authentication.mechanism.http.openid.OpenIdCo
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.UriBuilder;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringReader;
@@ -212,14 +213,21 @@ public class Ga4ghPassportClearinghouse {
                             return null;
                         }
                     } else if (aud instanceof JsonArray arr) {
+                        final String uri = UriBuilder.fromUri(URI.create(request.getRequestURL().toString()))
+                                .replacePath(request.getContextPath())
+                                .path(request.getServletPath()).build().toString();
                         int i = 0;
                         for (; i < arr.size(); i++) {
                             final String audience = arr.getString(i, null);
                             if (audience != null && 
                                 (audience.equals(config.clientId) ||
-                                 request.getRequestURL().indexOf(audience) == 0)) {
+                                 audience.indexOf(uri) == 0)) {
                                 break;
                             }
+                        }
+                        if (i == arr.size()) {
+                            // no audience matched
+                            return null;
                         }
                     } else {
                         return null; // invalid 'aud'
@@ -241,14 +249,19 @@ public class Ga4ghPassportClearinghouse {
                     return null;
                 }
                 
-                final byte[] signature = Base64.getUrlDecoder().decode(parts[2]);
-                if (verifySignature(token, alg, jwk, signature)) {
-                    return payload;
+                try {
+                    final byte[] signature = Base64.getUrlDecoder().decode(parts[2]);
+                    if (verifySignature(token, alg, jwk, signature)) {
+                        return payload;
+                    }
+                } catch (IllegalArgumentException ex) {
+                    Logger.getLogger(Ga4ghPassportClearinghouse.class.getName()).log(
+                        Level.INFO, ex.getMessage());
                 }
             }
         }
         Logger.getLogger(Ga4ghPassportClearinghouse.class.getName()).log(
-                Level.SEVERE, "invalid token");
+                Level.INFO, "invalid token");
 
         return null;
     }
