@@ -48,6 +48,13 @@ public class OidcConfigProducer {
     
     @PostConstruct
     public void init() {
+        
+        // read OIDC configuration from environment variables
+        String provider_url = System.getenv(OidcConfig.PROVIDER_ENDPOINT_PROPERTY_NAME);
+        String client_id = System.getenv(OidcConfig.CLIENT_ID_PROPERTY_NAME);
+        String client_secret = System.getenv(OidcConfig.CLIENT_SECRET_PROPERTY_NAME);
+        Boolean verify_audience_value = Boolean.valueOf(System.getenv(OidcConfig.CLIENT_VERIFY_AUDIENCE_PROPERTY_NAME));
+
         try(InputStream in = ctx.getResourceAsStream(CONFIG_FILE)) {
             if (in == null) {
                 Logger.getLogger(OidcConfigProducer.class.getName()).log(
@@ -55,38 +62,31 @@ public class OidcConfigProducer {
             } else {
                 final JsonStructure json = Json.createReader(in).read();
                 if (json instanceof JsonObject o) {
-                    final String provider_url = o.getString("provider-url", null);
-                    final String client_id = o.getString("client-id", null);
+                    provider_url = o.getString("provider-url", provider_url);
+                    client_id = o.getString("client-id", client_id);
 
                     if (provider_url != null && client_id != null) {
                         final JsonValue credentials_value = o.get("credentials");
-                        final String secret = 
+                        client_secret = 
                                 credentials_value instanceof JsonObject credentials 
-                                ? credentials.getString("secret", null) : null;
+                                ? credentials.getString("secret", client_secret) : client_secret;
 
-                        final Boolean verify_audience_value = o.getBoolean("verify-token-audience", false);
-                        cfg = new OidcConfig(provider_url, client_id, secret, verify_audience_value);
+                        verify_audience_value = o.getBoolean("verify-token-audience", verify_audience_value);
+                        cfg = new OidcConfig(provider_url, client_id, client_secret, verify_audience_value);
                         return;
                     }
+                } else {
+                    Logger.getLogger(OidcConfigProducer.class.getName()).log(
+                        Level.INFO, "invalid oidc config file: {0}", CONFIG_FILE);
                 }
-                Logger.getLogger(OidcConfigProducer.class.getName()).log(
-                    Level.INFO, "invalid oidc config file: {0}", CONFIG_FILE);
             }
         } catch (Exception ex) {
             Logger.getLogger(OidcConfigProducer.class.getName()).log(
                 Level.INFO, "error processing oidc config file {0}", CONFIG_FILE);
         }
-        
-        // read OIDC configuration from environment variables
-        
-        final String provider_url = System.getenv(OidcConfig.PROVIDER_ENDPOINT_PROPERTY_NAME);
-        final String client_id = System.getenv(OidcConfig.CLIENT_ID_PROPERTY_NAME);
-        final String client_secret = System.getenv(OidcConfig.CLIENT_SECRET_PROPERTY_NAME);
-        final String verify_audience_value = System.getenv(OidcConfig.CLIENT_VERIFY_AUDIENCE_PROPERTY_NAME);
-        
+                
         if (provider_url != null && client_id != null) {
-            cfg = new OidcConfig(provider_url, client_id, client_secret, 
-                    Boolean.valueOf(verify_audience_value));
+            cfg = new OidcConfig(provider_url, client_id, client_secret, verify_audience_value);
         } else {
             Logger.getLogger(OidcConfigProducer.class.getName()).log(
                 Level.WARNING, "no configuration for identity provider");            
