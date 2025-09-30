@@ -25,7 +25,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.bsc.inb.ga4gh</groupId>
     <artifactId>passport-clearinghouse</artifactId>
-    <version>0.0.1</version>
+    <version>0.0.2</version>
 
     <description>
         GA4GH Passport Clearinghouse JAX-RS Implementation
