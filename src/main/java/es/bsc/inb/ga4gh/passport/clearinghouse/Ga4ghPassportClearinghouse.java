@@ -120,6 +120,10 @@ public class Ga4ghPassportClearinghouse {
         return invoke(request);
     }
     
+    public JsonObject getProviderMetadata() {
+        return providerConfig == null ? null : providerConfig.providerConfiguration;
+    }
+    
     /**
      * Get userinfo claims
      * 

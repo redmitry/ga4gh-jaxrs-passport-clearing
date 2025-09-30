@@ -38,6 +38,8 @@ public class Ga4ghPassportOpenIdContext implements OpenIdContext {
     
     // this claims are from the userinfo endpoint (if called)
     private Ga4ghPassportOpenIdClaims claims;
+    
+    private JsonObject providerMetadata;
 
     @Override
     public String getSubject() {
@@ -125,9 +127,13 @@ public class Ga4ghPassportOpenIdContext implements OpenIdContext {
 
     @Override
     public JsonObject getProviderMetadata() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return providerMetadata;
     }
 
+    void setProviderMetadata(JsonObject providerMetadata) {
+        this.providerMetadata = providerMetadata;
+    }
+    
     @Override
     public <T> Optional<T> getStoredValue(HttpServletRequest request, HttpServletResponse response, String key) {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody

@@ -61,6 +61,7 @@ public class Ga4ghPassportOpenIdContextProducer {
     @PostConstruct
     public void init() {
         ctx = new Ga4ghPassportOpenIdContext();
+        ctx.setProviderMetadata(clearinghouse.getProviderMetadata());
         
         final List<String> auths = headers.getRequestHeader(HttpHeaders.AUTHORIZATION);
         for (String auth : auths) {
