@@ -17,7 +17,6 @@
 
 package es.bsc.inb.ga4gh.passport.clearinghouse;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.Json;
@@ -91,21 +90,25 @@ public class Ga4ghPassportClearinghouse {
             .followRedirects(HttpClient.Redirect.ALWAYS).build();
     }
     
-    @PostConstruct
-    public void init() {
-        if (config != null) {
-            final JsonObject wellknown = readOpenIdProviderConfiguration(config.providerURI);
-            if (wellknown != null) {
-                providerConfig = new OidcProviderConfig(wellknown);
-            }
-        }
-    }
-    
-    private JsonObject readOpenIdProviderConfiguration(String endpoint) {
+    private OidcProviderConfig getOpenIdProviderConfiguration() {
         if (config == null) {
             return null;
         }
-                
+        
+        synchronized(this) {
+            if (providerConfig == null) {
+                final JsonObject wellknown = readOpenIdProviderConfiguration(config.providerURI);
+                if (wellknown != null) {
+                    providerConfig = new OidcProviderConfig(wellknown);
+                }
+            }
+        }
+        
+        return providerConfig;
+    }
+    
+    private JsonObject readOpenIdProviderConfiguration(String endpoint) {
+
         endpoint = config.providerURI.endsWith("/") ? 
                 config.providerURI.substring(0, config.providerURI.length() - 1) : config.providerURI;
        
@@ -121,7 +124,8 @@ public class Ga4ghPassportClearinghouse {
     }
     
     public JsonObject getProviderMetadata() {
-        return providerConfig == null ? null : providerConfig.providerConfiguration;
+        final OidcProviderConfig cfg = getOpenIdProviderConfiguration();
+        return cfg == null ? null : cfg.providerConfiguration;
     }
     
     /**
@@ -132,7 +136,11 @@ public class Ga4ghPassportClearinghouse {
      * @return userinfo claims or null
      */
     public JsonObject getUserInfo(String token) {
-        final String endpoint = providerConfig.getUserinfoEndpoint();
+        final OidcProviderConfig cfg = getOpenIdProviderConfiguration();
+        if (cfg == null) {
+            return null;
+        }
+        final String endpoint = cfg.getUserinfoEndpoint();
         if (endpoint == null) {
             return null;
         }
@@ -178,7 +186,8 @@ public class Ga4ghPassportClearinghouse {
     }
         
     private JsonObject verify(String token, boolean isVisa) {
-        if (providerConfig == null) {
+        final OidcProviderConfig cfg = getOpenIdProviderConfiguration();
+        if (cfg == null) {
             return null;
         }
         
@@ -190,7 +199,7 @@ public class Ga4ghPassportClearinghouse {
 
                 // RFC 9068 'iss' REQUIRED
                 final String issuer = payload.getString(OpenIdConstant.ISSUER_IDENTIFIER, null);
-                if (!Objects.equals(issuer, providerConfig.getIssuer())) {
+                if (!Objects.equals(issuer, cfg.getIssuer())) {
                     return null;
                 }
 
@@ -248,7 +257,7 @@ public class Ga4ghPassportClearinghouse {
                     return null;
                 }
                 
-                final JsonObject jwk = providerConfig.getJWK(kid);
+                final JsonObject jwk = cfg.getJWK(kid);
                 if (jwk == null) {
                     return null;
                 }
