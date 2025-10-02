@@ -95,10 +95,10 @@ public class OidcProvidersKeys {
                 }
             }
             Logger.getLogger(OidcProviderConfig.class.getName()).log(
-                    Level.SEVERE, "invalid or no response from the identity provider", endpoint);
+                    Level.SEVERE, "invalid or no response from the jwk endpoint {0}", endpoint);
         } catch(IOException | InterruptedException ex) {
             Logger.getLogger(OidcProviderConfig.class.getName()).log(
-                    Level.SEVERE, "error reading identity provider configuration {0}", ex.getMessage());
+                    Level.SEVERE, "error reading from the jwk endpoint {0}", ex.getMessage());
         }
 
         return null;

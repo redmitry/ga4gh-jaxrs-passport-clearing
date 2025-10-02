@@ -404,7 +404,7 @@ public class Ga4ghPassportClearinghouse {
                 }
             }
             Logger.getLogger(Ga4ghPassportClearinghouse.class.getName()).log(
-                    Level.SEVERE, "invalid or no response from the identity provider", request.uri());
+                    Level.SEVERE, "invalid or no response from the identity provider {0}", request.uri());
         } catch(IOException | InterruptedException ex) {
             Logger.getLogger(Ga4ghPassportClearinghouse.class.getName()).log(
                     Level.SEVERE, "error reading identity provider configuration {0}", ex.getMessage());
