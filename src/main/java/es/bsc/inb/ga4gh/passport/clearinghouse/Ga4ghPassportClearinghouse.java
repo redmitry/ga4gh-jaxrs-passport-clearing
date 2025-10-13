@@ -125,7 +125,17 @@ public class Ga4ghPassportClearinghouse {
     
     public JsonObject getProviderMetadata() {
         final OidcProviderConfig cfg = getOpenIdProviderConfiguration();
-        return cfg == null ? null : cfg.providerConfiguration;
+        if (cfg != null) {
+            return cfg.providerConfiguration;
+        }
+        
+        if (config != null) {
+            // if no provider config (yet?) at least return the issuer
+            return Json.createObjectBuilder()
+                    .add(OpenIdConstant.ISSUER, config.providerURI).build();
+        }
+        
+        return null;
     }
     
     /**
