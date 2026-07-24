@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 ELIXIR ES, Spanish National Bioinformatics Institute (INB)
+ * Copyright (C) 2026 ELIXIR ES, Spanish National Bioinformatics Institute (INB)
  * and Barcelona Supercomputing Center (BSC)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,6 +22,7 @@ import jakarta.inject.Inject;
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
+import jakarta.json.JsonNumber;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonReader;
 import jakarta.json.JsonString;
@@ -214,16 +215,10 @@ public class Ga4ghPassportClearinghouse {
                 }
 
                 // RFC 9068 'exp' REQUIRED
-                final String exp = payload.getString(OpenIdConstant.EXPIRATION_IDENTIFIER, null);
-                if (exp != null) {
-                    try {
-                        final long time = Long.parseUnsignedLong(exp);
-                        if (Instant.now().getEpochSecond() > time) {
-                            return null; // token expired
-                        }
-                    } catch (NumberFormatException ex) {
-                        return null;
-                    }
+                final JsonValue exp = payload.get(OpenIdConstant.EXPIRATION_IDENTIFIER);
+                if (exp == null || !(exp instanceof JsonNumber num) ||
+                    Instant.now().getEpochSecond() > num.longValue()) {
+                    return null; // token invalid or expired
                 }
 
                 // if 'verify-token-audience' is true, audience MUST either 
